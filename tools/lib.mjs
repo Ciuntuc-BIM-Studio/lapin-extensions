@@ -19,14 +19,33 @@ export const KINDS = {
   mapping: { ext: ['lapinmapping'], code: false },
   families: { ext: ['lapinfamily'], code: false },
   script: { ext: ['py'], code: true },
+  // An extension module (lapin-pro: docs/plan-extension-modules.md): a .lapinext zip with a C# engine half and/or a JS
+  // interface plug-in, desktop only; its layout is checked by lapinext.mjs.
+  module: { ext: ['lapinext'], code: true },
 };
-export const PERMISSIONS = ['model.read', 'model.write', 'files.read', 'files.write', 'network', 'process'];
+/** `full`: an extension module's (nothing restricts its code), required for kind module and asked by no other kind. */
+export const PERMISSIONS = ['model.read', 'model.write', 'files.read', 'files.write', 'network', 'process', 'full'];
+
+/** Who may publish an extension module (plan-extension-modules §4.1): GitHub accounts the maintainer lists, matched with author.github. */
+export const MODULE_AUTHORS = ['Ciuntuc-BIM-Studio'];
+/** The interface's languages besides English (lapin-pro ui/src/i18n): a plug-in ships ui/i18n/<lang>.json for each (§3.3). */
+export const UI_LANGUAGES = ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'];
+/** A contract or SDK version a module is built against: 1.x (any minor) or 1.2 (that minor or later). */
+export const CONTRACT = /^(0|[1-9]\d*)\.(x|0|[1-9]\d*)$/;
+/** A file or folder name inside a .lapinext. */
+export const PACKAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const EULA_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:txt|md)$/;
+/** The fixed files at a .lapinext's root. */
+export const RESERVED_ROOT = ['manifest.json', 'module.json', 'LICENSE.txt', 'FILES.sha256'];
+/** An extension module's module id: its id's last part (ro.ciuntucbimstudio.planning-plus → planning-plus), the prefix of its commands and CSS classes. */
+export const moduleIdOf = (id) => id.slice(id.lastIndexOf('.') + 1);
 export const MAX_PACKAGE = 64 * 1024 * 1024;
 
 /**
  * Paid extensions (lapin-pro: docs/plan-extensions.md §12, stage 2a): sold by their authors through their own shop, whose
  * public licence API the store asks. The providers accepted, and the kinds that may be sold (named one by one, so a kind
- * added later is not for sale until someone decides it: JS plug-ins and C# modules wait for a sandbox).
+ * added later is not for sale until someone decides it: JS plug-ins and C# modules wait for a sandbox). Extension
+ * modules are free for now: `module` is not among them until the user decides (plan-extension-modules §5).
  */
 // Gumroad only: Lemon Squeezy closed sign-ups on 16.11.2026 and stops on 31.03.2027 (Lapin decision 660); merchants
 // without a licence API (Stripe Managed Payments, Paddle) wait for store-issued keys (lapin-pro plan-extensions §12.10).
@@ -139,6 +158,11 @@ export function validateManifest(o, { local = false } = {}) {
   if (o.languages !== undefined && (!Array.isArray(o.languages) || o.languages.some((l) => typeof l !== 'string' || !/^[a-z]{2}$/.test(l)))) e.push('languages must be two-letter codes (ro, en).');
   if (o.permissions !== undefined && (!Array.isArray(o.permissions) || o.permissions.some((p) => !PERMISSIONS.includes(p)))) e.push(`permissions must be among ${PERMISSIONS.join(', ')}.`);
   if (kind && !kind.code && Array.isArray(o.permissions) && o.permissions.length) e.push('A content pack asks for no permission: it holds no code.');
+  if (o.kind === 'module') validateModule(o, e);
+  else {
+    if (Array.isArray(o.permissions) && o.permissions.includes('full')) e.push('Only an extension module asks for full access.');
+    for (const k of ['engine', 'contract', 'ui', 'sdk', 'eula']) if (o[k] !== undefined) e.push(`${k} is for an extension module only.`);
+  }
   if (o.requires !== undefined && (!Array.isArray(o.requires) || o.requires.some((r) => !str(r) || !ID.test(r)))) e.push('requires must be module ids.');
   const c = o.contents;
   if (!c || typeof c !== 'object' || !str(c.file) || /[\\/]/.test(c.file)) e.push("contents.file is required: the package file's name.");
@@ -180,6 +204,28 @@ export function validateManifest(o, { local = false } = {}) {
   if (o.kind === 'priceList' && o.indicative !== true) e.push('A price list says its prices are indicative: indicative must be true.');
   if (o.indicative !== undefined && typeof o.indicative !== 'boolean') e.push('indicative must be true or false.');
   return e;
+}
+
+/** An extension module's own fields (plan-extension-modules §1, §4, §5), as lapin-pro's manifest.ts checks them. */
+function validateModule(o, e) {
+  const a = o.author;
+  if (!a || typeof a !== 'object' || typeof a.github !== 'string' || !MODULE_AUTHORS.some((x) => x.toLowerCase() === a.github.toLowerCase())) e.push(`An extension module is published by the authors the maintainer lists (author.github one of ${MODULE_AUTHORS.join(', ')}).`);
+  if (!Array.isArray(o.permissions) || !o.permissions.includes('full')) e.push('An extension module runs code with full access: permissions must include full.');
+  if (o.engine === undefined && o.ui === undefined) e.push('An extension module has an engine half, an interface half, or both: engine or ui is required.');
+  if (o.engine !== undefined) {
+    const g = o.engine;
+    if (!g || typeof g !== 'object' || Array.isArray(g) || Object.keys(g).some((k) => k !== 'assembly') || typeof g.assembly !== 'string' || !PACKAGE_NAME.test(g.assembly) || !g.assembly.toLowerCase().endsWith('.dll')) e.push("engine must be { assembly }: the engine module's .dll, a file name in the package's engine/ folder.");
+    if (typeof o.contract !== 'string' || !CONTRACT.test(o.contract)) e.push('contract must be the engine contract it is built against (1.x, 1.2).');
+  } else if (o.contract !== undefined) e.push('contract goes with engine.');
+  if (o.ui !== undefined) {
+    const u = o.ui;
+    if (!u || typeof u !== 'object' || Array.isArray(u) || Object.keys(u).some((k) => k !== 'css') || (u.css !== undefined && typeof u.css !== 'boolean')) e.push('ui must be { css? }: the plug-in is ui/plugin.js, its styles ui/plugin.css when css is true.');
+    if (typeof o.sdk !== 'string' || !CONTRACT.test(o.sdk)) e.push('sdk must be the interface SDK it is built against (1.x, 1.2).');
+  } else if (o.sdk !== undefined) e.push('sdk goes with ui.');
+  if (o.eula !== undefined) {
+    const l = o.eula;
+    if (!l || typeof l !== 'object' || Array.isArray(l) || typeof l.file !== 'string' || !EULA_FILE.test(l.file) || RESERVED_ROOT.includes(l.file) || !str(l.version) || l.version.length > 40) e.push("eula must be { file, version }: a .txt or .md file at the package's root (not LICENSE.txt) and its version.");
+  }
 }
 
 // ------------------------------------------------------------ what the store key signs
@@ -351,6 +397,7 @@ export function checkPackage(kind, bytes) {
       if (!/^# lapin:/m.test(text.split('\n').slice(0, 5).join('\n'))) throw new Error('a script starts with its header line: # lapin: name="…", version="…"');
       return [];
     }
+    case 'module': throw new Error('an extension module is checked with its manifest: lapinext.mjs, checkLapinext');
     default: throw new Error(`no such kind: ${kind}`);
   }
 }

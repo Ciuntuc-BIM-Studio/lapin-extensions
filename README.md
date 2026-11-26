@@ -24,8 +24,11 @@ This repository holds one manifest per extension and the tools that check them a
 | `mapping` | `.lapinmapping` | remembered by Lapin for Import table… (by column headings) and Convert drafting to… (by layer) | Import table… or Convert drafting to… → Save the mapping |
 | `families` | `.lapinfamily` | this computer's files; Installed → Add to this project (needs the studio module) | Studio → a family → Export |
 | `script` | `.py` | kept for Lapin's Python console | a Python file starting with `# lapin: name="…", version="…"` |
+| `module` | `.lapinext` | the desktop app's extension modules (being built; listed authors only) | a zip: `manifest.json`, `module.json` and `engine/*.dll` (managed, any CPU) for an engine half, `ui/plugin.js` (+ `ui/plugin.css`, `ui/i18n/<lang>.json` for each language of Lapin's interface) for an interface half, `LICENSE.txt`, and `FILES.sha256` (`<sha256> <size> <path>` per file) |
 
 Content packs hold no code: Lapin reads them with its own importers and never runs anything. Scripts install on the desktop only, show what they ask for (`permissions`), and run once Lapin has its Python console, only when the user runs them.
+
+Extension modules (`module`, lapin-pro `docs/plan-extension-modules.md`) are code with full access to the computer (`"permissions": ["full", …]`): only the authors listed in `MODULE_AUTHORS` (`tools/lib.mjs`) publish them, their full source is reviewed, and `tools/lapinext.mjs` refuses a package with native code (ELF, Mach-O, a `.dll` that is not a managed any-CPU IL-only assembly), a file outside the layout or not in `FILES.sha256`, a path leaving the package, a missing licence or phrase table, or CSS classes not starting with the module id (the id's last part) and a dash. They are free for now: `module` is not a kind that may be sold.
 
 ## Publishing an extension
 

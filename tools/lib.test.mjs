@@ -1,7 +1,7 @@
 // The catalogue's rules (lib.mjs), as Lapin has them (lapin-pro: ui/src/platform/extensions/*.test.ts). npm test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkPackage, isNonCommercial, isPaid, isPermissive, isSpdx, PAID_KINDS, validateManifest } from './lib.mjs';
+import { checkPackage, isNonCommercial, isPaid, isPermissive, isSpdx, moduleIdOf, PAID_KINDS, validateManifest } from './lib.mjs';
 
 const manifest = (over = {}) => ({
   schema: 1, id: 'ro.ciuntucbimstudio.pereti-ro', name: 'Pereți RO', summary: 'Wall types.', version: '1.0.0',
@@ -86,4 +86,44 @@ test('a paid extension (stage 2a): its purchase, its package only through the st
   // Today every kind may be sold, scripts too; the list is explicit.
   assert.ok(PAID_KINDS.includes('script') && PAID_KINDS.includes('furniture'));
   assert.deepEqual(validateManifest(paid({ kind: 'script', contents: { file: 'walls.py' }, permissions: ['model.write'] })), []);
+});
+
+test('the module kind (lapin-pro docs/plan-extension-modules.md): the same cases as lapin-pro\'s manifest.test.ts', () => {
+  const mod = (over = {}) => manifest({
+    id: 'ro.ciuntucbimstudio.planning-plus', name: 'Planning+', kind: 'module', license: 'LicenseRef-PlanningPlus',
+    permissions: ['full', 'model.write'], requires: ['planning', 'cost'],
+    engine: { assembly: 'Lapin.PlanningPlus.dll' }, contract: '1.x', ui: { css: true }, sdk: '1.0', eula: { file: 'EULA.txt', version: '1' },
+    contents: { file: 'planning-plus-1.0.0.lapinext' }, ...over,
+  });
+  const errs = (o) => validateManifest(o).join(' ');
+  assert.deepEqual(validateManifest(mod()), []);
+  assert.deepEqual(validateManifest(mod({ ui: undefined, sdk: undefined })), []);
+  assert.deepEqual(validateManifest(mod({ engine: undefined, contract: undefined })), []);
+  assert.deepEqual(validateManifest(mod({ eula: undefined, license: 'MIT' })), []);
+  assert.deepEqual(validateManifest(mod({ ui: {} })), []);
+  assert.equal(moduleIdOf('ro.ciuntucbimstudio.planning-plus'), 'planning-plus');
+  assert.match(errs(mod({ permissions: ['model.write'] })), /permissions must include full/);
+  assert.match(errs(mod({ permissions: undefined })), /permissions must include full/);
+  assert.match(errs(mod({ author: { name: 'Someone', github: 'someone' } })), /authors the maintainer lists/);
+  assert.match(errs(mod({ author: { name: 'Someone' } })), /authors the maintainer lists/);
+  assert.deepEqual(validateManifest(mod({ author: { name: 'C', github: 'ciuntuc-bim-studio' } })), []);
+  assert.match(errs(mod({ contents: { file: 'planning-plus.zip' } })), /A module package is a \.lapinext file/);
+  assert.match(errs(mod({ engine: undefined, contract: undefined, ui: undefined, sdk: undefined })), /engine or ui is required/);
+  assert.match(errs(mod({ engine: { assembly: '../x.dll' } })), /engine must be/);
+  assert.match(errs(mod({ engine: { assembly: 'x.so' } })), /engine must be/);
+  assert.match(errs(mod({ engine: { assembly: 'x.dll', path: 'y' } })), /engine must be/);
+  assert.match(errs(mod({ contract: undefined })), /contract must be/);
+  assert.match(errs(mod({ contract: '>=1' })), /contract must be/);
+  assert.match(errs(mod({ sdk: 'v1' })), /sdk must be/);
+  assert.match(errs(mod({ ui: { css: 'yes' } })), /ui must be/);
+  assert.match(errs(mod({ engine: undefined })), /contract goes with engine/);
+  assert.match(errs(mod({ ui: undefined })), /sdk goes with ui/);
+  for (const eula of [{ file: 'LICENSE.txt', version: '1' }, { file: 'docs/eula.txt', version: '1' }, { file: 'EULA.pdf', version: '1' }, { file: 'EULA.txt' }]) assert.match(errs(mod({ eula })), /eula must be/);
+  assert.ok(!PAID_KINDS.includes('module'));
+  const sold = mod({ purchase: { provider: 'gumroad', productId: '1', checkoutUrl: 'https://x.ro', terms: 'https://x.ro' }, package: { url: 'https://store.lapinbim.com/api/licensed/ro.ciuntucbimstudio.planning-plus/1.0.0', sha256: 'a'.repeat(64), size: 9 } });
+  assert.ok(validateManifest(sold).includes('A module extension cannot be sold yet.'));
+  assert.match(errs(manifest({ kind: 'script', contents: { file: 'x.py' }, permissions: ['full'] })), /Only an extension module asks for full access/);
+  assert.match(errs(manifest({ sdk: '1.x' })), /sdk is for an extension module only/);
+  assert.match(errs(manifest({ eula: { file: 'EULA.txt', version: '1' } })), /eula is for an extension module only/);
+  assert.throws(() => checkPackage('module', new Uint8Array(10)), /checked with its manifest/);
 });

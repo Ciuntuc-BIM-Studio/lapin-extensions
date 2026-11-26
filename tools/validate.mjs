@@ -14,11 +14,13 @@
 // A package is checked for its size and SHA-256 against the manifest, then as its kind's file (lib.mjs). A paid one
 // (stage 2a) has no public copy: it is read from private/<id>/<version>/<file> (git-ignored: the file the author handed
 // over privately) when the maintainer has it there, else only its manifest is checked here (the store checked the file
-// when the author uploaded it). Exit 1 on any problem, each one printed. Node 22, no dependencies.
+// when the author uploaded it). An extension module's package (a .lapinext) is checked by lapinext.mjs: its zip, its
+// layout, FILES.sha256, no native code. Exit 1 on any problem, each one printed. Node 22, no dependencies.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkLapinext } from './lapinext.mjs';
 import { checkPackage, isNonCommercial, isPaid, isPermissive, MAX_PACKAGE, PROVIDERS, SCREENSHOT_FILE, sha256, validateManifest } from './lib.mjs';
 
 const MAX_SCREENSHOT = 2 * 1024 * 1024;
@@ -101,7 +103,8 @@ for (const id of ids) {
     if (bytes.length !== m.package.size) fail(id, `the package is ${bytes.length} bytes, the manifest says ${m.package.size}`);
     else if (sha256(bytes) !== m.package.sha256) fail(id, `the package's SHA-256 is ${sha256(bytes)}, the manifest says ${m.package.sha256}`);
     else {
-      const items = checkPackage(m.kind, bytes);
+      // An extension module is a .lapinext zip: its layout, FILES.sha256, no native code (lapinext.mjs).
+      const items = m.kind === 'module' ? checkLapinext(bytes, m) : checkPackage(m.kind, bytes);
       const terms = isNonCommercial(m.license) ? ", non-commercial" : isPermissive(m.license) ? ", permissive" : ", read its terms";
       console.log(`✓ ${id} ${m.version} (${m.kind}, ${m.license}${terms}${sold})${items.length ? `: ${items.slice(0, 6).join(', ')}${items.length > 6 ? '…' : ''}` : ''}`);
     }

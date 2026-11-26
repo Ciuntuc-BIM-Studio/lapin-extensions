@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lapinbim.com/extensions/manifest.schema.json",
   "title": "Lapin extension manifest",
-  "description": "One extension of the Lapin Extensions catalogue: extensions/<id>/manifest.json. tools/lib.mjs checks the same rules, and a few this schema cannot say (an SPDX expression's grammar, a range of versions, a content pack asking for no permission).",
+  "description": "One extension of the Lapin Extensions catalogue: extensions/<id>/manifest.json. tools/lib.mjs checks the same rules, and a few this schema cannot say (an SPDX expression's grammar, a range of versions, a content pack asking for no permission, an extension module's author being listed and its package's layout).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -114,7 +114,8 @@
         "parameters",
         "mapping",
         "families",
-        "script"
+        "script",
+        "module"
       ]
     },
     "tags": {
@@ -143,10 +144,11 @@
           "files.read",
           "files.write",
           "network",
-          "process"
+          "process",
+          "full"
         ]
       },
-      "description": "What a script asks for; a content pack asks for none."
+      "description": "What a script or an extension module asks for; a content pack asks for none. full (an extension module's, required for kind module, asked by no other kind): it runs code with everything the user can do on the computer."
     },
     "requires": {
       "type": "array",
@@ -165,8 +167,8 @@
       "properties": {
         "file": {
           "type": "string",
-          "pattern": "^[^\\\\/]+\\.(lapinlib|lapin|lapintypes|lapinprofiles|pat|json|lapinprices|lapinsymbols|lin|lapinstandards|lapinrules|lapinbarshapes|lapinparams|lapinmapping|lapinfamily|py)$",
-          "description": "The package file's name (.lapinlib furniture, .lapin template, .lapintypes types, .lapinprofiles profiles, .pat hatches, .json title block, .lapinprices price list, .lapinsymbols symbols, .lin line types, .lapinstandards drafting standards, .lapinrules rule packs, .lapinbarshapes bar shapes, .lapinparams shared parameters, .lapinmapping mappings, .lapinfamily families, .py script)."
+          "pattern": "^[^\\\\/]+\\.(lapinlib|lapin|lapintypes|lapinprofiles|pat|json|lapinprices|lapinsymbols|lin|lapinstandards|lapinrules|lapinbarshapes|lapinparams|lapinmapping|lapinfamily|py|lapinext)$",
+          "description": "The package file's name (.lapinlib furniture, .lapin template, .lapintypes types, .lapinprofiles profiles, .pat hatches, .json title block, .lapinprices price list, .lapinsymbols symbols, .lin line types, .lapinstandards drafting standards, .lapinrules rule packs, .lapinbarshapes bar shapes, .lapinparams shared parameters, .lapinmapping mappings, .lapinfamily families, .py script, .lapinext extension module)."
         },
         "items": {
           "type": "array",
@@ -283,6 +285,72 @@
           "description": "Shown only, as indicative (29 EUR); the price is the seller's."
         }
       }
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assembly"
+      ],
+      "properties": {
+        "assembly": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.[dD][lL][lL]$",
+          "description": "The engine module's assembly: a file name in the package's engine/ folder, the same as module.json's assembly."
+        }
+      },
+      "description": "An extension module's engine half (kind module only)."
+    },
+    "contract": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(x|0|[1-9]\\d*)$",
+      "description": "The engine contract its engine half is built against: 1.x (any minor) or 1.2 (that minor or later). Required with engine; the same as module.json's contract."
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "css": {
+          "type": "boolean",
+          "description": "ui/plugin.css is in the package."
+        }
+      },
+      "description": "An extension module's interface half (kind module only): ui/plugin.js, one phrase table per language of Lapin's interface in ui/i18n/<lang>.json."
+    },
+    "sdk": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(x|0|[1-9]\\d*)$",
+      "description": "The interface SDK its plug-in is built against: 1.x or 1.2. Required with ui."
+    },
+    "eula": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "version"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.(txt|md)$",
+          "not": {
+            "enum": [
+              "LICENSE.txt",
+              "manifest.json",
+              "module.json",
+              "FILES.sha256"
+            ]
+          },
+          "description": "A text file at the package's root."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Its version: a new one asks the user to accept again at update."
+        }
+      },
+      "description": "A licence the user accepts before installing, I accept / Cancel (kind module only)."
     }
   },
   "allOf": [
@@ -313,7 +381,10 @@
         "properties": {
           "kind": {
             "not": {
-              "const": "script"
+              "enum": [
+                "script",
+                "module"
+              ]
             }
           }
         }
@@ -348,6 +419,84 @@
                   ]
                 }
               ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "module"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "full"
+            }
+          },
+          "contents": {
+            "properties": {
+              "file": {
+                "pattern": "\\.lapinext$"
+              }
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "engine"
+            ]
+          },
+          {
+            "required": [
+              "ui"
+            ]
+          }
+        ],
+        "dependentRequired": {
+          "engine": [
+            "contract"
+          ],
+          "ui": [
+            "sdk"
+          ],
+          "contract": [
+            "engine"
+          ],
+          "sdk": [
+            "ui"
+          ]
+        },
+        "not": {
+          "required": [
+            "purchase"
+          ]
+        }
+      },
+      "else": {
+        "properties": {
+          "engine": false,
+          "contract": false,
+          "ui": false,
+          "sdk": false,
+          "eula": false,
+          "permissions": {
+            "not": {
+              "contains": {
+                "const": "full"
+              }
             }
           }
         }
