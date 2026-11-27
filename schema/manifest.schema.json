@@ -230,6 +230,85 @@
             }
           },
           "description": "Set when the index is signed: the store key's Ed25519 signature of 'lapin-extension-package\\n1\\n<id>\\n<version>\\n<sha256>\\n<size>\\n'."
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repo",
+            "commit",
+            "lapinPro",
+            "node"
+          ],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "pattern": "^https://",
+              "description": "The https address of the source's git repository."
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$",
+              "description": "The full commit the package is built from."
+            },
+            "tag": {
+              "type": "string",
+              "description": "A tag name, which must point at commit."
+            },
+            "lapinPro": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$",
+              "description": "The full lapin-pro commit it builds against."
+            },
+            "lapinProRepo": {
+              "type": "string",
+              "pattern": "^https://",
+              "description": "Another lapin-pro repository (default https://github.com/Ciuntuc-BIM-Studio/lapin-pro)."
+            },
+            "dotnet": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$",
+              "description": "The exact .NET SDK (required with engine)."
+            },
+            "node": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d+){0,2}$",
+              "description": "The Node version (22, or 22.22.3)."
+            }
+          },
+          "description": "Kind module only, required there (the catalogue's rule, tools/lib.mjs catalogueProblems): where its package is built from. The catalogue's CI rebuilds it from this (tools/build-module.mjs, .github/workflows/module-build.yml) and it must come out byte for byte the package named here. It is in package, which is never in the zip, so the package's own manifest.json stays the catalogue's but for package."
+        },
+        "module": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requires",
+            "files",
+            "unpacked",
+            "desktopOnly"
+          ],
+          "properties": {
+            "requires": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "The modules it needs, each with its api range (module.json's requires; * for any)."
+            },
+            "files": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unpacked": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "What its files unpack to, in bytes."
+            },
+            "desktopOnly": {
+              "const": true
+            }
+          },
+          "description": "Set by publish.mjs from the package itself (kind module): never written by hand."
         }
       }
     },

@@ -8,7 +8,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tools/lib.test.mjs tools/lapinext.test.mjs tools/catalogue.test.mjs tools/sign.test.mjs site/build.test.mjs",
+    "test": "node --test tools/lib.test.mjs tools/lapinext.test.mjs tools/catalogue.test.mjs tools/sign.test.mjs tools/revoked.test.mjs tools/build-module.test.mjs tools/publish.test.mjs site/build.test.mjs",
+    "build:module": "node tools/build-module.mjs",
     "validate": "node tools/validate.mjs",
     "validate:local": "node tools/validate.mjs --local",
     "index": "node tools/build-index.mjs",

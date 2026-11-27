@@ -321,6 +321,28 @@ export function checkLapinext(bytes, m) {
   return [...(m.engine ? [`engine ${m.engine.assembly}${dlls.length > 1 ? ` (+${dlls.length - 1} dll)` : ''}, contract ${m.contract}`] : []), ...(m.ui ? [`interface, sdk ${m.sdk}, ${UI_LANGUAGES.length} phrase tables`] : [])];
 }
 
+/**
+ * What the index says of a checked module package (package.module, set by publish.mjs): the modules it needs with the api
+ * range of each (module.json's requires; a bare id, or the manifest's requires for an interface half only, is "*"), how many
+ * files it holds and what they unpack to, and that it runs on the desktop app only.
+ */
+export function packageModuleInfo(bytes, m) {
+  const files = readZip(bytes);
+  let req = m.requires ?? [];
+  if (m.engine && files.has('module.json')) req = JSON.parse(utf8(files.get('module.json'))).requires ?? [];
+  const requires = Array.isArray(req) ? Object.fromEntries(req.map((r) => [r, '*'])) : { ...req };
+  let unpacked = 0;
+  for (const d of files.values()) unpacked += d.length;
+  return { requires: Object.fromEntries(Object.entries(requires).sort(([a], [b]) => (a < b ? -1 : 1))), files: files.size, unpacked, desktopOnly: true };
+}
+
+/** The texts a module package carries for its store page: its licence (LICENSE.txt) and its EULA (the manifest's eula.file). */
+export function moduleTexts(bytes, m) {
+  const files = readZip(bytes);
+  const read = (p) => (p && files.has(p) ? utf8(files.get(p)) : null);
+  return { license: read('LICENSE.txt'), eula: read(m.eula?.file) };
+}
+
 /** The FILES.sha256 text for files (path → bytes), as a module's build writes it: sorted by path. */
 export function filesList(files) {
   return [...files].filter(([p]) => p !== 'FILES.sha256').sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([p, d]) => `${sha256(d)} ${d.length} ${p}\n`).join('');

@@ -1,0 +1,84 @@
+# Extension modules (kind module, lapin-pro docs/plan-extension-modules.md §4.1): every pull request that adds or changes
+# one rebuilds its package from the source its manifest pins (package.source: the repository and commit, the lapin-pro
+# commit it builds against, the .NET SDK and Node), twice, each from a fresh checkout, and fails unless both builds are the
+# same bytes, the package passes lapinext.mjs (its layout, FILES.sha256, no native code), and it is the package the manifest
+# names (sha256 and size). tools/build-module.mjs does it; the built package is kept as the run's artifact.
+#
+# No signing here: the store key never comes to CI. publish.mjs signs on the maintainer's computer after the review.
+# The only secret this may use is MODULE_SOURCE_TOKEN, a read-only token for a private source repository (not needed for a
+# public one); a fork's pull request gets no secret, and kind module is open only to the authors listed in MODULE_AUTHORS.
+name: Module build
+
+on:
+  pull_request:
+    paths: ['extensions/**', 'tools/build-module.mjs', 'tools/lapinext.mjs', 'tools/lib.mjs', '.github/workflows/module-build.yml']
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'Extension ids, comma-separated (empty: every module)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The modules this change touches
+        id: plan
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ids=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- extensions | cut -d/ -f2 | sort -u | paste -sd, -)
+            if [ -z "$ids" ]; then ids="-"; fi
+          else
+            ids="${{ github.event.inputs.ids }}"
+          fi
+          if [ "$ids" = "-" ]; then matrix='{"include":[]}'
+          elif [ -n "$ids" ]; then matrix=$(node tools/build-module.mjs --plan --only "$ids")
+          else matrix=$(node tools/build-module.mjs --plan); fi
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          if [ "$matrix" = '{"include":[]}' ]; then echo "any=false" >> "$GITHUB_OUTPUT"; else echo "any=true" >> "$GITHUB_OUTPUT"; fi
+          echo "Modules: $matrix"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      # The toolchain the manifest pins: the exact .NET SDK, Node, and pnpm as lapin-pro's packageManager names it.
+      - uses: actions/setup-dotnet@v4
+        if: matrix.dotnet != ''
+        with:
+          dotnet-version: ${{ matrix.dotnet }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: pnpm (lapin-pro's)
+        run: corepack enable
+      - name: Rebuild it twice from its pinned source and compare
+        env:
+          MODULE_SOURCE_TOKEN: ${{ secrets.MODULE_SOURCE_TOKEN }}
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+        run: node tools/build-module.mjs --only "${{ matrix.id }}" --work "$RUNNER_TEMP/module-build" --out dist/modules
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: module-${{ matrix.id }}
+          path: dist/modules/${{ matrix.id }}/
+          if-no-files-found: ignore
+          retention-days: 30

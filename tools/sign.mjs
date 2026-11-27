@@ -46,10 +46,12 @@ export function verifyBytes(raw, signature, bytes) {
   return verify(null, Buffer.from(bytes), pub, Buffer.from(signature.value, 'base64'));
 }
 
+/** A detached signature file (lapin-signature v1) over a text's exact UTF-8 bytes: index.json.sig, revoked.json.sig. */
+export const signatureFile = (key, text) => JSON.stringify({ format: 'lapin-signature', version: 1, ...signBytes(key, Buffer.from(text, 'utf8')) }) + '\n';
+
 /** The index signed: each package's signature added, then the text and its detached signature (index.json, index.json.sig). */
 export function signIndex(index, key) {
   const signed = { ...index, extensions: index.extensions.map((m) => ({ ...m, package: { ...m.package, signature: signBytes(key, packageMessage(m)) } })) };
   const text = JSON.stringify(signed, null, 2) + '\n';
-  const sig = { format: 'lapin-signature', version: 1, ...signBytes(key, Buffer.from(text, 'utf8')) };
-  return { index: signed, text, sig: JSON.stringify(sig) + '\n' };
+  return { index: signed, text, sig: signatureFile(key, text) };
 }

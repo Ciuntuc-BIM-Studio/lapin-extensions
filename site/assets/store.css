@@ -95,6 +95,15 @@ main { max-width: 1160px; margin: 0 auto; padding: 28px 16px 56px; }
 .items { columns: 2; padding-left: 18px; }
 .notice { padding: 12px 14px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--wash); margin: 16px 0; }
 .notice.warn { border-color: var(--accent); background: var(--accent-wash); }
+.notice.danger { border: 2px solid var(--err); background: var(--accent-wash); }
+.notice.danger strong { color: var(--err); }
+.chip.danger { border-color: var(--err); color: var(--err); background: transparent; }
+.eula { margin-top: 10px; }
+.eula h3 { font-size: 14px; margin: 10px 0 6px; }
+.eula label { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+.legal-text { max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 12px; padding: 10px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--panel); margin: 0; }
+details.legal-text { max-height: none; }
+details.legal-text pre { max-height: 360px; overflow: auto; white-space: pre-wrap; margin: 8px 0 0; }
 .notice p { margin: 0 0 6px; }
 .notice p:last-child { margin: 0; }
 .versions { width: 100%; border-collapse: collapse; font-size: 14px; }

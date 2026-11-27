@@ -228,6 +228,72 @@ function validateModule(o, e) {
   }
 }
 
+// ------------------------------------------------------------ the catalogue's own rules for modules (not Lapin's)
+
+/**
+ * Where an extension module's package is built from (stage S6): the source repository and the exact commit, the lapin-pro
+ * commit it builds against (the contract assemblies, @lapin/extension-kit, the shared libraries' lockfile), and the
+ * toolchain. The catalogue's CI rebuilds the package from these (tools/build-module.mjs) and it must come out byte for byte
+ * the manifest's package. Catalogue-only: it sits in `package`, which describes the zip and is never in the zip, so the
+ * package's own manifest.json stays the catalogue's but for `package`, as Lapin checks.
+ */
+export const SOURCE_KEYS = ['repo', 'commit', 'tag', 'lapinPro', 'lapinProRepo', 'dotnet', 'node'];
+export const LAPIN_PRO_REPO = 'https://github.com/Ciuntuc-BIM-Studio/lapin-pro';
+const COMMIT = /^[0-9a-f]{40}$/;
+const GIT_URL = /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?\/[A-Za-z0-9._\/-]+$/;
+const TAG = /^[A-Za-z0-9][A-Za-z0-9._\/-]{0,99}$/;
+
+/** What the index says of a module's package, set by publish.mjs from the package itself (never written by hand). */
+export const PACKAGE_MODULE_KEYS = ['requires', 'files', 'unpacked', 'desktopOnly'];
+
+/** The marker of a value the publisher has still to fill in: a manifest holding it is a draft, never published. */
+export const PLACEHOLDER = 'PLACEHOLDER';
+
+/** Where a manifest still holds a placeholder ("license", "eula.version"…): none, it may be published. */
+export function placeholdersOf(o, path = '') {
+  if (typeof o === 'string') return o.includes(PLACEHOLDER) ? [path || '(the manifest)'] : [];
+  if (Array.isArray(o)) return o.flatMap((v, i) => placeholdersOf(v, `${path}[${i}]`));
+  if (o && typeof o === 'object') return Object.entries(o).flatMap(([k, v]) => placeholdersOf(v, path ? `${path}.${k}` : k));
+  return [];
+}
+export const isDraft = (m) => placeholdersOf(m).length > 0;
+
+/**
+ * The catalogue's rules beyond Lapin's manifest rules (validateManifest stays equal to Lapin's manifest.ts): a module names
+ * its source (package.source), another kind does not; package.module, when there, is what publish.mjs wrote.
+ */
+export function catalogueProblems(o) {
+  const e = [];
+  const p = o?.package;
+  if (!p || typeof p !== 'object') return e;
+  if (o.kind !== 'module') {
+    if (p.source !== undefined) e.push('package.source is for an extension module only.');
+    if (p.module !== undefined) e.push('package.module is for an extension module only.');
+    return e;
+  }
+  const s = p.source;
+  if (!s || typeof s !== 'object' || Array.isArray(s)) {
+    e.push('An extension module names its source: package.source { repo, commit, lapinPro, dotnet, node } (its package is rebuilt from it, byte for byte).');
+    return e;
+  }
+  for (const k of Object.keys(s)) if (!SOURCE_KEYS.includes(k)) e.push(`package.source.${k} is not a source field (${SOURCE_KEYS.join(', ')}).`);
+  if (typeof s.repo !== 'string' || !GIT_URL.test(s.repo)) e.push('package.source.repo must be the https address of its git repository.');
+  if (typeof s.commit !== 'string' || !COMMIT.test(s.commit)) e.push('package.source.commit must be the full commit (40 lowercase hex digits) the package is built from.');
+  if (s.tag !== undefined && (typeof s.tag !== 'string' || !TAG.test(s.tag))) e.push('package.source.tag must be a tag name (v1.0.0), which must point at the commit.');
+  if (typeof s.lapinPro !== 'string' || !COMMIT.test(s.lapinPro)) e.push('package.source.lapinPro must be the full lapin-pro commit it builds against.');
+  if (s.lapinProRepo !== undefined && (typeof s.lapinProRepo !== 'string' || !GIT_URL.test(s.lapinProRepo))) e.push('package.source.lapinProRepo must be an https git address.');
+  if (o.engine !== undefined && (typeof s.dotnet !== 'string' || !/^\d+\.\d+\.\d+$/.test(s.dotnet))) e.push('package.source.dotnet must be the exact .NET SDK it builds with (10.0.300).');
+  if (s.dotnet !== undefined && (typeof s.dotnet !== 'string' || !/^\d+\.\d+\.\d+$/.test(s.dotnet))) e.push('package.source.dotnet must be an exact .NET SDK version (10.0.300).');
+  if (typeof s.node !== 'string' || !/^\d+(?:\.\d+){0,2}$/.test(s.node)) e.push('package.source.node must be the Node version it builds with (22, or 22.22.3).');
+  const x = p.module;
+  if (x !== undefined) {
+    const okReq = (r) => r && typeof r === 'object' && !Array.isArray(r) && Object.entries(r).every(([k, v]) => ID.test(k) && typeof v === 'string');
+    if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((k) => !PACKAGE_MODULE_KEYS.includes(k))
+      || !okReq(x.requires) || !Number.isInteger(x.files) || x.files < 1 || !Number.isInteger(x.unpacked) || x.unpacked < 1 || x.desktopOnly !== true) e.push('package.module is written by publish.mjs: { requires, files, unpacked, desktopOnly: true }.');
+  }
+  return e;
+}
+
 // ------------------------------------------------------------ what the store key signs
 
 /**

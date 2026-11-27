@@ -1,5 +1,5 @@
-// The store site's few behaviours: the list's search and kind filter, the theme toggle, copying an extension's id, the
-// download count from the store's API. The pages read fine without it.
+// The store site's few behaviours: the list's search and kind filter, the theme toggle, copying an extension's id, a
+// module's licence agreement accepted before its download, the download count from the store's API. The pages read fine without it.
 (function () {
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
@@ -48,6 +48,15 @@
         setTimeout(function () { b.textContent = text; }, 1500);
       }, function () { /* the id is on the page to select */ });
     });
+  });
+
+  // An extension module's licence agreement: its file's link shown once it is accepted (Lapin asks the same at Install).
+  $$('[data-eula]').forEach(function (box) {
+    var accept = $('[data-eula-accept]', box), link = $('[data-eula-download]', box);
+    if (!accept || !link) return;
+    var sync = function () { link.hidden = !accept.checked; };
+    accept.addEventListener('change', sync);
+    sync();
   });
 
   // Downloads, counted by the store (no personal data): /api/stats/<id> → { total, versions }.

@@ -9,20 +9,23 @@
 // (description, screenshots, versions, licence marked permissive / read its terms / non-commercial, the Lapin versions it
 // works with, size, SHA-256, author, homepage, forum topic, how to install it in Lapin, downloads counted by the store; a
 // paid one (stage 2a): Paid, its price as indicative, Buy at its seller's, "Sold by … through …" with the seller's terms,
-// and no download: the store gives its file to a licence key only),
+// and no download: the store gives its file to a licence key only; an extension module: a strong warning that it runs
+// native code with full access to the computer, desktop app only, applied at the next start, the modules it needs, the
+// source it is rebuilt from, its licence text, and its EULA shown with I accept before its file can be downloaded),
 // author pages, how to publish, the legal drafts (legal/*.md). The author dashboard and the API are the store service's
 // (lapin-pro: deploy/store/). Every text from a manifest is escaped. Node 22, no dependencies.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildIndex, readManifests, versionsOf } from '../tools/catalogue.mjs';
+import { moduleTexts } from '../tools/lapinext.mjs';
 import { isNonCommercial, isPaid, isPermissive, KINDS, PROVIDERS, SCREENSHOT_FILE } from '../tools/lib.mjs';
 import { STRINGS, t } from './strings.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..');
 
-export const KIND_ORDER = ['furniture', 'template', 'types', 'profiles', 'hatches', 'titleBlock', 'priceList', 'symbols', 'lineTypes', 'standards', 'rules', 'barShapes', 'parameters', 'mapping', 'families', 'script'];
+export const KIND_ORDER = ['furniture', 'template', 'types', 'profiles', 'hatches', 'titleBlock', 'priceList', 'symbols', 'lineTypes', 'standards', 'rules', 'barShapes', 'parameters', 'mapping', 'families', 'script', 'module'];
 const LEGAL = [['terms-of-use', 'footer.terms'], ['author-terms', 'footer.authorTerms'], ['privacy', 'footer.privacy'], ['notice-and-action', 'footer.notice']];
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -119,6 +122,17 @@ ${body}
 /** A paid extension's mark: Paid, and its price when it says one (indicative: the seller's is the price). */
 const paidChip = (lang, m) => `<span class="chip paid" data-paid title="${esc(t(lang, 'paid.title'))}">${esc(t(lang, 'paid.label'))}${m.purchase.price ? ` · ${esc(m.purchase.price)}` : ''}</span>`;
 
+/** An extension module's mark: it runs code with full access, on the desktop app only. */
+const fullChip = (lang) => `<span class="chip danger" data-full title="${esc(t(lang, 'perm.full'))}">${esc(t(lang, 'module.chip'))}</span>`;
+
+/** A module's source, as a link to its commit (GitHub's address form) and its tag. */
+function sourceLink(s) {
+  if (!s?.repo || !s?.commit) return '';
+  const repo = s.repo.replace(/\.git$/, '');
+  const name = repo.replace(/^https:\/\/(?:www\.)?github\.com\//, '');
+  return `<a href="${href(`${repo}/tree/${s.commit}`)}" data-source>${esc(name)}</a> <code>${esc(s.commit.slice(0, 12))}</code>${s.tag ? ` <span class="muted">(${esc(s.tag)})</span>` : ''}`;
+}
+
 const chip = (lang, mark) => `<span class="chip ${mark === 'permissive' ? 'ok' : 'warn'}" data-licence="${mark}" title="${esc(t(lang, `licence.${mark}.title`))}">${esc(t(lang, `licence.${mark === 'nc' ? 'nc' : mark}`))}</span>`;
 
 function card(lang, base, m) {
@@ -128,7 +142,7 @@ function card(lang, base, m) {
   <span class="card-kind eyebrow">${esc(t(lang, `kind.${m.kind}`))}</span>
   <span class="card-name">${esc(m.name)}</span>
   <span class="card-summary">${esc(m.summary)}</span>
-  <span class="card-foot"><span class="muted">${esc(m.author.name)} · ${esc(m.version)}</span>${isPaid(m) ? ` ${paidChip(lang, m)}` : ''}${mark === 'permissive' ? '' : ` ${chip(lang, mark)}`}</span>
+  <span class="card-foot"><span class="muted">${esc(m.author.name)} · ${esc(m.version)}</span>${m.kind === 'module' ? ` ${fullChip(lang)}` : ''}${isPaid(m) ? ` ${paidChip(lang, m)}` : ''}${mark === 'permissive' ? '' : ` ${chip(lang, mark)}`}</span>
 </a>`;
 }
 
@@ -155,7 +169,7 @@ function screenshotsOf(m, base) {
   return (m.screenshots ?? []).map((s) => (SCREENSHOT_FILE.test(s) ? `${base}extension/${esc(m.id)}/${esc(s)}` : href(s)));
 }
 
-function extensionPage(lang, base, m, { versions = [], store }) {
+function extensionPage(lang, base, m, { versions = [], store, texts = null }) {
   const T = (k, v) => t(lang, k, v);
   const mark = licenceMark(m.license);
   const single = /^[A-Za-z0-9.+-]+$/.test(m.license) && !m.license.startsWith('LicenseRef-');
@@ -165,6 +179,17 @@ function extensionPage(lang, base, m, { versions = [], store }) {
   const shots = screenshotsOf(m, base);
   const download = m.package.download ?? m.package.mirror ?? m.package.url;
   const vrows = versions.length ? versions : [{ version: m.version, lapin: m.lapin, size: m.package.size }];
+  const isModule = m.kind === 'module';
+  const needs = isModule ? Object.entries(m.package.module?.requires ?? Object.fromEntries((m.requires ?? []).map((r) => [r, '*']))) : [];
+  // A module's file is downloaded after its EULA is accepted (store.js shows the link then); without script, Lapin asks at Install.
+  const eulaBlock = isModule && m.eula ? `<div class="eula" data-eula>
+        <h3>${esc(T('module.eula', { version: m.eula.version }))}</h3>
+        ${texts?.eula ? `<pre class="legal-text" data-eula-text tabindex="0">${esc(texts.eula)}</pre>` : `<p class="muted small">${esc(T('module.eula.inApp', { version: m.eula.version }))}</p>`}
+        <label class="small"><input type="checkbox" data-eula-accept> ${esc(T('module.eula.accept', { version: m.eula.version }))}</label>
+        <p><a class="btn small" href="${href(download)}" rel="nofollow" data-download data-eula-download hidden>${esc(T('x.download'))}</a></p>
+        <noscript><p class="muted small">${esc(T('module.eula.noscript'))}</p></noscript>
+        <p class="muted small">${esc(T('module.eula.note'))}</p>
+      </div>` : '';
   const body = `<nav class="crumbs"><a href="${base}">${esc(T('nav.extensions'))}</a> / <a href="${base}?kind=${esc(m.kind)}">${esc(T(`kind.${m.kind}`))}</a></nav>
 <article class="extension" data-extension-page="${esc(m.id)}">
   <header>
@@ -178,7 +203,9 @@ function extensionPage(lang, base, m, { versions = [], store }) {
       ${m.description ? `<div class="description">${esc(m.description).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('')}</div>` : ''}
       ${shots.length ? `<h2>${esc(T('x.screenshots'))}</h2><div class="shots">${shots.map((s, i) => `<a href="${s}"><img src="${s}" alt="${esc(m.name)} ${i + 1}" loading="lazy"></a>`).join('')}</div>` : ''}
       ${m.contents.items?.length ? `<h2>${esc(T('x.contents'))}</h2><ul class="items">${m.contents.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
-      ${KINDS[m.kind]?.code ? `<div class="notice warn"><p>${esc(T('x.code'))}</p>${m.permissions?.length ? `<p class="eyebrow">${esc(T('x.permissions'))}</p><ul>${m.permissions.map((p) => `<li>${esc(T(`perm.${p}`))}</li>`).join('')}</ul>` : ''}</div>` : ''}
+      ${isModule ? `<div class="notice danger" data-module-warning role="note"><p><strong>${esc(T('module.warning.title'))}</strong></p><p>${esc(T('module.warning'))}</p>${m.permissions?.length ? `<p class="eyebrow">${esc(T('x.permissions'))}</p><ul>${[...m.permissions].sort((a, b) => (a === 'full' ? -1 : b === 'full' ? 1 : 0)).map((p) => `<li${p === 'full' ? ' data-perm-full' : ''}>${p === 'full' ? `<strong>${esc(T('perm.full'))}</strong>` : esc(T(`perm.${p}`))}</li>`).join('')}</ul>` : ''}<p data-desktop-only><strong>${esc(T('module.desktop'))}</strong> ${esc(T('module.desktop.text'))}</p><p>${esc(T('module.review'))}</p></div>`
+        : KINDS[m.kind]?.code ? `<div class="notice warn"><p>${esc(T('x.code'))}</p>${m.permissions?.length ? `<p class="eyebrow">${esc(T('x.permissions'))}</p><ul>${m.permissions.map((p) => `<li>${esc(T(`perm.${p}`))}</li>`).join('')}</ul>` : ''}</div>` : ''}
+      ${isModule && texts?.license ? `<h2>${esc(T('module.licenceText'))}</h2><details class="legal-text" data-licence-text><summary>LICENSE.txt</summary><pre>${esc(texts.license)}</pre></details>` : ''}
       ${m.kind === 'priceList' || m.kind === 'rules' ? `<div class="notice"><p>${esc(T('x.indicative'))}</p></div>` : ''}
       <h2>${esc(T('x.versions'))}</h2>
       <table class="versions"><thead><tr><th>${esc(T('x.version'))}</th><th>${esc(T('x.lapin'))}</th><th>${esc(T('x.size'))}</th><th>${esc(T('x.versions.date'))}</th></tr></thead>
@@ -187,10 +214,10 @@ function extensionPage(lang, base, m, { versions = [], store }) {
     <aside class="extension-side">
       <div class="install">
         <h2>${esc(T('x.install'))}</h2>
-        <p>${esc(T('x.install.how', { name: m.name }))}</p>
+        <p>${esc(T(isModule ? 'module.install.how' : 'x.install.how', { name: m.name }))}</p>
         <p><code class="id">${esc(m.id)}</code> <button type="button" class="btn small" data-copy="${esc(m.id)}" data-copied="${esc(T('x.install.copied'))}">${esc(T('x.install.copy'))}</button></p>
-        ${isPaid(m) ? `<p class="muted small">${esc(T('paid.install'))}</p>` : `<p><a class="btn small" href="${href(download)}" rel="nofollow" data-download>${esc(T('x.download'))}</a></p>
-        <p class="muted small">${esc(T('x.download.note'))}</p>`}
+        ${isPaid(m) ? `<p class="muted small">${esc(T('paid.install'))}</p>` : eulaBlock || `<p><a class="btn small" href="${href(download)}" rel="nofollow" data-download>${esc(T('x.download'))}</a></p>
+        <p class="muted small">${esc(T(isModule ? 'module.download.note' : 'x.download.note'))}</p>`}
       </div>
       ${isPaid(m) ? `<div class="buy" data-buy>
         <h2>${paidChip(lang, m)}</h2>
@@ -203,6 +230,10 @@ function extensionPage(lang, base, m, { versions = [], store }) {
         ['x.kind', esc(T(`kind.${m.kind}`))],
         ['x.goes', esc(T(`where.${m.kind}`))],
         ['x.licence', licence],
+        isModule && m.eula ? ['module.eula.short', esc(m.eula.version)] : null,
+        isModule ? ['module.halves', esc([m.engine ? T('module.engine') : null, m.ui ? T('module.ui') : null].filter(Boolean).join(' + '))] : null,
+        isModule && needs.length ? ['module.needs', needs.map(([id, range]) => `<code>${esc(id)}</code>${range && range !== '*' ? ` <span class="muted">api ${esc(range)}</span>` : ''}`).join(', ')] : null,
+        isModule && m.package.source ? ['module.source', `${sourceLink(m.package.source)}<br><span class="muted small">${esc(T('module.source.text'))}</span>`] : null,
         ['x.lapin', `Lapin ${esc(m.lapin)}`],
         ['x.size', esc(sizeText(m.package.size))],
         ['x.file', `<code>${esc(m.contents.file)}</code>`],
@@ -279,7 +310,20 @@ const write = (path, text) => { mkdirSync(dirname(path), { recursive: true }); w
  * `index`: the catalogue's index; `root`: the catalogue's checkout (screenshots, legal drafts, versions);
  * `store`: the store's API address for the download counts (none: not shown).
  */
-export function buildSite({ index, root = ROOT, out, lang = 'en', store = '/api/', history = true }) {
+/** A module's licence and EULA texts from its package, when the package is in this checkout (rebuilt, or in dist/). */
+function textsHere(root, m) {
+  for (const f of [join(root, 'dist', 'modules', m.id, m.version, m.contents.file), join(root, 'dist', m.id, m.contents.file)]) {
+    if (!existsSync(f)) continue;
+    try { return moduleTexts(readFileSync(f), m); } catch { /* not a readable package: the page says Lapin shows them */ }
+  }
+  return null;
+}
+
+/**
+ * `texts`: each extension module's { license, eula } texts by id, read from its package (publish.mjs passes them; else they
+ * are looked for in dist/ of `root`).
+ */
+export function buildSite({ index, root = ROOT, out, lang = 'en', store = '/api/', history = true, texts = {} }) {
   if (!STRINGS[lang]) throw new Error(`no texts for ${lang} in site/strings.mjs`);
   const base = lang === 'en' ? '/' : `/${lang}/`;
   const dir = lang === 'en' ? out : join(out, lang);
@@ -287,7 +331,8 @@ export function buildSite({ index, root = ROOT, out, lang = 'en', store = '/api/
   write(join(dir, 'index.html'), listPage(lang, base, list));
   for (const m of list) {
     const versions = history ? versionsOf(root, m.id) : [];
-    write(join(dir, 'extension', m.id, 'index.html'), extensionPage(lang, base, m, { versions, store }));
+    const own = m.kind === 'module' ? (texts[m.id] ?? textsHere(root, m)) : null;
+    write(join(dir, 'extension', m.id, 'index.html'), extensionPage(lang, base, m, { versions, store, texts: own }));
     for (const s of m.screenshots ?? []) {
       const src = join(root, 'extensions', m.id, s);
       if (SCREENSHOT_FILE.test(s) && existsSync(src)) { mkdirSync(join(dir, 'extension', m.id), { recursive: true }); copyFileSync(src, join(dir, 'extension', m.id, s)); }

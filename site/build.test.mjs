@@ -94,3 +94,37 @@ test('a paid extension: Paid and its price on its card; Buy at the seller\'s, so
   assert.ok(!html.includes('data-download') && !html.includes('data-downloads='), 'no download, no public count');
   assert.ok(!html.includes('api/licensed'), 'the licensed address is Lapin\'s, not a link');
 });
+
+test('an extension module: the full-access warning, desktop only, what it needs, its source, its licence text, the EULA before its download', () => {
+  const dir = join(out, 'modules');
+  const mod = base({
+    id: 'ro.ciuntucbimstudio.planning-plus', name: 'Planning+', summary: 'More planning', kind: 'module', license: 'LicenseRef-PlanningPlus',
+    permissions: ['model.write', 'full'], requires: ['planning', 'cost'], engine: { assembly: 'Lapin.PlanningPlus.dll' }, contract: '1.x', ui: { css: true }, sdk: '1.x',
+    eula: { file: 'EULA.txt', version: '2026-11' }, contents: { file: 'p.lapinext' },
+    package: { url: 'https://lapinbim.com/extensions/files/p/0.1.0/p.lapinext', sha256: 'd'.repeat(64), size: 150000, download: 'https://store.lapinbim.com/api/download/p/0.1.0',
+      source: { repo: 'https://github.com/Ciuntuc-BIM-Studio/lapin-planning-plus', commit: 'e'.repeat(40), tag: 'v0.1.0', lapinPro: 'f'.repeat(40), dotnet: '10.0.300', node: '22' },
+      module: { requires: { cost: '^1', planning: '^1' }, files: 26, unpacked: 600000, desktopOnly: true } },
+  });
+  const plain = base({ id: 'ro.ciuntucbimstudio.ui-only', name: 'UI only', summary: 'A plug-in', kind: 'module', license: 'MIT', permissions: ['full'], ui: {}, sdk: '1.x', contents: { file: 'u.lapinext' },
+    package: { url: 'https://lapinbim.com/extensions/files/u/1.2.0/u.lapinext', sha256: 'e'.repeat(64), size: 900 } });
+  buildSite({ index: { format: 'lapin-extensions-index', version: 1, extensions: [...index.extensions, mod, plain] }, out: dir, history: false, store: 'https://store.lapinbim.com/api/',
+    texts: { [mod.id]: { license: 'Licence <terms>', eula: 'You accept <this>.' } } });
+  const list = readFileSync(join(dir, 'index.html'), 'utf8');
+  assert.ok(list.includes('data-filter-kind="module"'));
+  assert.match(list, /data-extension="ro.ciuntucbimstudio.planning-plus"[\s\S]*?data-full[^>]*>Full access · desktop only/);
+  const html = readFileSync(join(dir, 'extension', mod.id, 'index.html'), 'utf8');
+  assert.ok(html.includes('data-module-warning') && html.includes('with full access'));
+  assert.match(html, /<li data-perm-full><strong>Run code with everything you can do on this computer[^<]*<\/strong><\/li><li>Change the open project/, 'full access first, in strong words');
+  assert.ok(html.includes('data-desktop-only') && html.includes('Desktop app only.'));
+  assert.ok(html.includes('<code>planning</code> <span class="muted">api ^1</span>'));
+  assert.ok(html.includes(`href="https://github.com/Ciuntuc-BIM-Studio/lapin-planning-plus/tree/${'e'.repeat(40)}"`) && html.includes('(v0.1.0)'));
+  assert.ok(html.includes('Licence &lt;terms&gt;') && html.includes('You accept &lt;this&gt;.'), 'the texts escaped');
+  assert.ok(html.includes('I have read and accept this licence agreement (version 2026-11)'));
+  assert.match(html, /<a class="btn small" href="https:\/\/store.lapinbim.com\/api\/download\/p\/0.1.0" rel="nofollow" data-download data-eula-download hidden>/, 'the download waits for the EULA');
+  assert.ok(html.includes('Lapin’s desktop app: File → Extensions…'));
+  assert.ok(!html.includes('A script can do on your computer'), 'not the script notice');
+  const ui = readFileSync(join(dir, 'extension', plain.id, 'index.html'), 'utf8');
+  assert.ok(ui.includes('data-module-warning') && !ui.includes('data-eula'), 'no EULA: the plain download');
+  assert.match(ui, /data-download>Download the file/);
+  assert.ok(ui.includes('interface plug-in') && !ui.includes('engine code'));
+});

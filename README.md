@@ -30,6 +30,34 @@ Content packs hold no code: Lapin reads them with its own importers and never ru
 
 Extension modules (`module`, lapin-pro `docs/plan-extension-modules.md`) are code with full access to the computer (`"permissions": ["full", …]`): only the authors listed in `MODULE_AUTHORS` (`tools/lib.mjs`) publish them, their full source is reviewed, and `tools/lapinext.mjs` refuses a package with native code (ELF, Mach-O, a `.dll` that is not a managed any-CPU IL-only assembly), a file outside the layout or not in `FILES.sha256`, a path leaving the package, a missing licence or phrase table, or CSS classes not starting with the module id (the id's last part) and a dash. They are free for now: `module` is not a kind that may be sold.
 
+### Publishing an extension module
+
+A module's catalogue entry also names its **source**, in `package` (which describes the zip and is never inside it, so the package's own `manifest.json` stays the catalogue's but for `package`):
+
+```json
+"package": {
+  "url": "https://…/my-module-1.0.0.lapinext", "sha256": "…", "size": 147857,
+  "source": {
+    "repo": "https://github.com/Ciuntuc-BIM-Studio/my-module",
+    "commit": "<the full commit the package is built from>", "tag": "v1.0.0",
+    "lapinPro": "<the full lapin-pro commit it builds against>",
+    "dotnet": "10.0.300", "node": "22"
+  }
+}
+```
+
+- **Reproducible build** (`.github/workflows/module-build.yml`, `tools/build-module.mjs`): every pull request that adds or changes a module checks out lapin-pro at `lapinPro` (and runs `pnpm install --frozen-lockfile`), then the source at `commit` (a `tag` must point at it), **twice**, each in its own fresh folder, with the pinned .NET SDK and Node; it runs the source's `setup.mjs` (if any, with `LAPIN_PRO`) and `node scripts/pack.mjs --lapin-pro <checkout> --out <dir>`, which must write `<dir>/<contents.file>`. The check fails unless both builds are the same bytes (it names the files that differ), the package passes `lapinext.mjs` (layout, `FILES.sha256`, no native code), and it is the package the manifest names (`sha256`, `size`). The package is the run's artifact. On a maintainer's computer: `node tools/build-module.mjs --only <id> [--lapin-pro <checkout>] [--source <local copy>]` → `dist/modules/<id>/<version>/` (with `build.json`), which `publish.mjs` then takes instead of downloading. A private source is read with the secret `MODULE_SOURCE_TOKEN` (read-only; given to git only, never to the build). **No signing in CI**: the store key never leaves the maintainer's computer.
+- **Review**: Claude reads the full source at that commit and writes the checklist in the pull request (what it reads and writes, network, processes, files outside the project, reflection or dynamic loading); the maintainer approves.
+- **Publishing**: `publish.mjs` checks the package whole again, refuses one whose `LICENSE.txt` or EULA still says `PLACEHOLDER`, never publishes a module unsigned, and adds `package.module` to its index entry (`requires` with each module's api range from `module.json`, `files`, `unpacked`, `desktopOnly: true`). Its store page shows the full-access warning, "Desktop app only", what it needs, the commit it is built from, its licence text, and its EULA with **I accept** before the file can be downloaded (Lapin asks the same at Install).
+
+### Drafts
+
+A manifest with `PLACEHOLDER` in any value is a **draft**: `validate.mjs` checks it (its package only when it is here, in `dist/modules/` or `dist/`) and says so; `build-index.mjs` and `publish.mjs` leave it out of the index, each time saying which fields are left. A local catalogue (`--local`) keeps it, to try in Lapin. `extensions/ro.ciuntucbimstudio.planning-plus/` is one.
+
+### Revocation
+
+`revoked.json` at this repository's root lists versions withdrawn after publication: `{ "id", "versions": ["1.0.0"] | ["*"], "sha256": ["…"], "reason", "date": "YYYY-MM-DD" }` (versions, SHA-256s or both), changed by pull request like a manifest and checked by `validate.mjs` and the tests (`tools/revoked.mjs`). `publish.mjs` leaves the versions it names out of the index and publishes the list, signed by the store key like the index, at `https://lapinbim.com/extensions/revoked.json` with `revoked.json.sig` (`lapin-signature` v1 over its exact bytes; `generated` is when it was made, so a client keeps the newest it verified). Lapin is to read it with the catalogue and disable an installed extension module it names at the next start, showing the reason; content packs keep the rule that what is installed stays. The list only grows: an entry is removed only when it was a mistake.
+
 ## Publishing an extension
 
 1. **Make the file** in Lapin (the table above) and try it: install it from a local catalogue (below).
@@ -113,7 +141,8 @@ The legal drafts (terms of use, author terms, privacy notice, notice and action)
 ## Publishing the index (maintainers)
 
 ```sh
-node tools/publish.mjs              # dist/publish/: the index (signed), its signature, the package copies, the store's pages
+node tools/build-module.mjs         # extension modules rebuilt from their pinned source → dist/modules/ (publish takes these)
+node tools/publish.mjs              # dist/publish/: the index (signed), its signature, revoked.json (signed), the package copies, the store's pages
 node tools/publish.mjs --upload     # the same, then rsync to the server (DEPLOY_SERVER in .env, see .env.example)
 ```
 
