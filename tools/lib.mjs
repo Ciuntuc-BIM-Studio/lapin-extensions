@@ -27,7 +27,7 @@ export const KINDS = {
 export const PERMISSIONS = ['model.read', 'model.write', 'files.read', 'files.write', 'network', 'process', 'full'];
 
 /** Who may publish an extension module (plan-extension-modules §4.1): GitHub accounts the maintainer lists, matched with author.github. */
-export const MODULE_AUTHORS = ['Ciuntuc-BIM-Studio'];
+export const MODULE_AUTHORS = ['Ciuntuc-BIM-Studio', 'bau-tech'];
 /** The interface's languages besides English (lapin-pro ui/src/i18n): a plug-in ships ui/i18n/<lang>.json for each (§3.3). */
 export const UI_LANGUAGES = ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'];
 /** A contract or SDK version a module is built against: 1.x (any minor) or 1.2 (that minor or later). */
