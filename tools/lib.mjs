@@ -29,7 +29,7 @@ export const PERMISSIONS = ['model.read', 'model.write', 'files.read', 'files.wr
 /** Who may publish an extension module (plan-extension-modules §4.1): GitHub accounts the maintainer lists, matched with author.github. */
 export const MODULE_AUTHORS = ['Ciuntuc-BIM-Studio'];
 /** The interface's languages besides English (lapin-pro ui/src/i18n): a plug-in ships ui/i18n/<lang>.json for each (§3.3). */
-export const UI_LANGUAGES = ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'];
+export const UI_LANGUAGES = ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'];
 /** A contract or SDK version a module is built against: 1.x (any minor) or 1.2 (that minor or later). */
 export const CONTRACT = /^(0|[1-9]\d*)\.(x|0|[1-9]\d*)$/;
 /** A file or folder name inside a .lapinext. */
