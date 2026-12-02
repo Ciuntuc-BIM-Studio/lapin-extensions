@@ -2,19 +2,22 @@
   "schema": 1,
   "id": "ro.ciuntucbimstudio.cse-famiglia",
   "name": "Famiglia CSE – site safety (Italy)",
-  "summary": "58 parametric parts for site safety on Italian road works and bridge repairs: barriers, fences, cones, temporary signs, traffic lights, flaggers, plant, cabins, site electrics.",
-  "description": "Famiglia CSE v2.1 by Fabio Emolo: apprestamenti di sicurezza (LOD 300) for the safety coordinator (CSE) on the maintenance of bridges and viaducts. Every part is parametric (lengths, sizes, sign supports on a stand, a post or on the ground, mesh and shade cloth on the New Jersey barriers…) and carries the property sets CSE_Apprestamento (description, standards, footprint, unit) and CSE_Gestione4D (phase, start and end phase, WBS, zone, contractor), meant for the phase drawings of a PSC with Lapin's Phases. The signs carry the official pictograms of the Italian Highway Code's regulation (from @road-signs/it, MIT). Names and properties are in Italian. Sign layouts and the standards named are indicative: check them against the D.M. 10/07/2002 and the D.I. 22/01/2019 for the real road. Footbridge and vehicle plate sizes are drawing parameters; their capacity and fixing are the contractor's to verify.",
+  "summary": "63 parametric parts for site safety on Italian road works and bridge repairs: barriers, fences, cones, delineators, temporary signs, traffic lights, flaggers, plant, scaffolds, cabins, electrics.",
+  "description": "Famiglia CSE v2.6 by Fabio Emmolo: apprestamenti di sicurezza (LOD 300) for the safety coordinator (CSE) on the maintenance of bridges and viaducts. Every part is parametric (lengths, sizes, sign supports on a stand, a post or on the ground, mesh and shade cloth on the New Jersey barriers, outrigger spread of cranes and platforms, boom direction and reach, an operator on the under-bridge unit…) and carries the property sets CSE_Apprestamento (description, standards, footprint, unit), CSE_Gestione4D (phase, start and end phase, WBS, zone, contractor) and CSE_Computo (in the safety costs or not, retroreflection class, hours a day), meant for the phase drawings of a PSC with Lapin's Phases and Gantt. Lengths, counts and areas are marked as measures (L, N, NE, A, LD), so schedules and the cost estimate read them with any price list: the family names no price list and no price, and the field Voce_elenco_prezzi is left for your own codes. The signs carry the official pictograms of the Italian Highway Code's regulation (from @road-signs/it, MIT). Names and properties are in Italian. Sign layouts and the standards named are indicative: check them against the D.M. 10/07/2002 and the D.I. 22/01/2019 for the real road. Footbridge and vehicle plate sizes, scaffolds, platforms and cranes are drawing parameters; their capacity, stability and fixing are the contractor's to verify.",
   "screenshots": [
     "screenshot.webp",
     "screenshot-2.webp",
-    "screenshot-3.webp"
+    "screenshot-3.webp",
+    "screenshot-4.webp",
+    "screenshot-5.webp",
+    "screenshot-6.webp"
   ],
-  "version": "2.1.0",
+  "version": "2.6.0",
   "author": {
-    "name": "Fabio Emolo"
+    "name": "Fabio Emmolo"
   },
   "license": "MIT",
-  "lapin": ">=0.1.1914",
+  "lapin": ">=0.1.2322",
   "kind": "types",
   "tags": [
     "safety",
@@ -23,6 +26,8 @@
     "bridges",
     "signs",
     "phases",
+    "4d",
+    "quantities",
     "italy"
   ],
   "languages": [
@@ -36,20 +41,21 @@
     "items": [
       "Barriers: New Jersey in PE and in concrete (mesh and shade cloth optional), site fence, barrier fig. II 392, edge protection EN 13374",
       "Crossings: pedestrian footbridge with guardrails, steel vehicle plate",
-      "Cones, raked cone tapers, flexible delineators, flashing yellow and steady red lamps",
+      "Cones, raked cone tapers, flexible delineators and rows of rubber delineators fig. II 397, flashing yellow and steady red lamps",
       "Temporary vertical signs fig. II 383–395, 31/a, 41, 45, 48, 50, 82, directional barrier II 393/a, supplementary and site panels",
       "Temporary yellow road markings: continuous, broken, stop line, retroreflective studs",
       "Traffic: portable traffic lights, flagger with red/green paddle, variable message trailer",
-      "Plant: under-bridge unit (working and travelling), cranes and tipper trucks, MEWP, operating vehicle, milling machine, paver, roller, truck mixer",
+      "Plant: under-bridge unit with lattice boom and tower (working, with an operator, and travelling), truck crane with open telescopic boom, cranes and tipper trucks, MEWP, scissor lift, mobile scaffold tower, tower crane, operating vehicle, milling machine, paver, roller, truck mixer – outriggers parametric on each side",
       "Site services: cabins, chemical WC, container, skip, generators, lighting tower, first-aid post",
       "Site electrics: generator, ASC board, earth rods, earth conductor, H07RN-F cable",
-      "42 CSE materials with fill colours for plans, sections and elevations"
+      "Measures for schedules and estimates: L, N and the derived NE, A, LD on 16 parts",
+      "44 CSE materials with fill colours for plans, sections and elevations"
     ]
   },
   "package": {
-    "url": "https://github.com/Ciuntuc-BIM-Studio/lapin-extensions/releases/download/cse-famiglia-v2.1.0/CSE_Famiglia_v2.lapintypes",
-    "sha256": "537b0683f9b03b7768809b25f3fa5fed51f93f2b33c6fb4c2107ebd57f6b0b22",
-    "size": 4127583
+    "url": "https://github.com/Ciuntuc-BIM-Studio/lapin-extensions/releases/download/cse-famiglia-v2.6.0/CSE_Famiglia_v2.lapintypes",
+    "sha256": "64457f4c39f9c225d418c62028148ec357194746e1614fd29b079208aed09293",
+    "size": 7836986
   },
   "homepage": "https://github.com/Ciuntuc-BIM-Studio/lapin-extensions/tree/main/extensions/ro.ciuntucbimstudio.cse-famiglia",
   "forum": "https://forum.lapinbim.com/c/lapin"
