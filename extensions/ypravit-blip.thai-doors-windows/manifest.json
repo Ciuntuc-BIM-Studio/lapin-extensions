@@ -12,6 +12,9 @@
   "license": "CC-BY-4.0",
   "lapin": ">=0.1.2322",
   "kind": "types",
+  "requires": [
+    "architecture"
+  ],
   "tags": [
     "thailand",
     "doors",
@@ -37,7 +40,7 @@
     ]
   },
   "package": {
-    "url": "https://raw.githubusercontent.com/ypravit-blip/lapin-thai-packs/main/thai-doors-windows/thai-doors-windows.lapintypes",
+    "url": "https://raw.githubusercontent.com/ypravit-blip/lapin-thai-packs/c48971fa4c496da57f6db9e4142ea06f3560cb92/thai-doors-windows/thai-doors-windows.lapintypes",
     "sha256": "9fbb7fa90ea587f035683a28d6a6e2c111dd894f75c3867334b81abe828b795c",
     "size": 19541
   }
