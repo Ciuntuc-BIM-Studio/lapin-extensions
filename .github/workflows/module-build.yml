@@ -65,6 +65,15 @@ jobs:
         if: matrix.dotnet != ''
         with:
           dotnet-version: ${{ matrix.dotnet }}
+      # The runner image may carry a newer SDK (11.x since 12.2026) that `dotnet` would pick over the one installed above;
+      # a global.json over the workspace and the build folder holds it to the pinned version.
+      - name: Hold dotnet to the pinned SDK
+        if: matrix.dotnet != ''
+        run: |
+          for d in "$GITHUB_WORKSPACE" "$RUNNER_TEMP"; do
+            printf '{ "sdk": { "version": "%s", "rollForward": "disable" } }\n' "${{ matrix.dotnet }}" > "$d/global.json"
+          done
+          dotnet --version
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
