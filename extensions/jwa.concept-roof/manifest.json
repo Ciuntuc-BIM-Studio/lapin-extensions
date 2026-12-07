@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "jwa.concept-roof",
+  "name": "Concept Roof",
+  "summary": "Layered roofs from a sketch or the walls: a wizard with live section diagrams sets the build-up and eaves, then builds every layer with valleys, hips, wall plates and ridge tiles, and fits the walls.",
+  "description": "Concept Roof builds a BIM layered roof type in Lapin, one solid per layer of the build-up, with a refined eaves and verge details from the walls underneath them.\n\nDetails that know what they sit on:\n\n- Overhangs are measured from the outer face of the wall under each edge, so they stay true whatever the wall's build-up.\n- A wall plate goes only on walls Lapin takes as structural. It sits on the skin you choose and is as wide as that skin, stops at the gable walls and mitres where two eaves meet. The rafters are notched over it.\n- At the eaves and the gables, the rafter-zone insulation runs on across the wall head to the wall's own cavity insulation, so there is no cold bridge. The ventilated void runs on over it.\n- The plasterboard mitres into the wall's plaster, and the layers above it run on over the plaster.\n- The walls are cut to the roof skin by skin, so brick, cavity, block and plaster each follow the slope across the wall. The plate's skin stops under the plate.\n- Any wall type works, imported ones too. If walls under the roof are drawn the wrong way round, with the brick inside, the wizard says so and offers to flip them.\n\nDraw a roof with Lapin's own Roof tool, or just select the walls round the building, and run the tool. A wizard with live section diagrams takes you through:\n\n- the build-up, from a Lapin roof type;\n- the eaves: a flat soffit, each layer cut plumb or square to the slope;\n- each end as a gable, a hip, a half hip or a gablet;\n- the wall plate and notch;\n- the ridge and hip tiles: half-round, dry ridge or mortar bedded, with a terracotta finial on a cone.\n\nPress Apply and it is built in one undo step.\n\nAny plan works: L, T, U, crosses, polygons, staggered and skewed walls, with valleys and hips on Lapin's own roof lines. From walls alone it reads curved walls too, giving a cone over a round plan or a rounded corner. Drag the roof's dashed outline on the plan to set each edge's overhang. To change the roof later, select it and run the tool again; it is rebuilt in place.\n\nIt needs Solid Operations, which cuts the walls to the roof. Install it into the Python Lapin uses:\n\n    pip install --user git+https://github.com/JakeWhiteArchitecture/solid-operations@main\n\nThe wizard's diagrams need a Python with tkinter. Without it, Concept Roof uses a short dialog of Lapin's own.\n\nNot yet: different pitches on one roof, mono-pitch roofs, and gutters.\n\nFree and open source, MIT licence. Source, pictures and a film of twelve roofs: https://github.com/JakeWhiteArchitecture/concept-roof",
+  "screenshots": [
+    "screenshot.png",
+    "screenshot-2.png",
+    "screenshot-3.png",
+    "screenshot-4.png",
+    "screenshot-5.png"
+  ],
+  "version": "0.6.0",
+  "author": {
+    "name": "Jake White",
+    "github": "JakeWhiteArchitecture",
+    "url": "https://jakewhitearchitecture.com/",
+    "forum": "JakeWhite"
+  },
+  "license": "MIT",
+  "lapin": ">=0.1.900",
+  "kind": "script",
+  "permissions": [
+    "model.read",
+    "model.write"
+  ],
+  "contents": {
+    "file": "concept_roof.py"
+  },
+  "package": {
+    "url": "https://store.lapinbim.com/packages/jwa.concept-roof/0.6.0/concept_roof.py",
+    "sha256": "5ee517e56895504dfc7b659a49fddf0678c4af7821d700e6c7a5cc85304f217e",
+    "size": 307672
+  },
+  "homepage": "https://github.com/JakeWhiteArchitecture/concept-roof"
+}
