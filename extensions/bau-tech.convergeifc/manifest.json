@@ -11,7 +11,7 @@
     "screenshot-4.webp",
     "screenshot-5.webp"
   ],
-  "version": "1.1.2",
+  "version": "1.2.0",
   "author": {
     "name": "bau-tech",
     "github": "bau-tech"
@@ -54,7 +54,7 @@
   "ui": {},
   "sdk": "1.1",
   "contents": {
-    "file": "bau-tech.convergeifc-1.1.2.lapinext",
+    "file": "bau-tech.convergeifc-1.2.0.lapinext",
     "items": [
       "File → Collaborate → Converge IFC: Send…",
       "File → Collaborate → Converge IFC: Get…",
@@ -62,13 +62,13 @@
     ]
   },
   "package": {
-    "url": "https://github.com/bau-tech/lapin-convergeifc/releases/download/v1.1.2/bau-tech.convergeifc-1.1.2.lapinext",
-    "sha256": "e98e1c196927cb9cf2415fceda97800c4b38d996100bf4bfdf6717fb0d3f8eeb",
-    "size": 281791,
+    "url": "https://github.com/bau-tech/lapin-convergeifc/releases/download/v1.2.0/bau-tech.convergeifc-1.2.0.lapinext",
+    "sha256": "2c7651596b8f99fa6e5483361ccbfc3aadcac34e056ec76255d9d6009d8575e4",
+    "size": 283297,
     "source": {
       "repo": "https://github.com/bau-tech/lapin-convergeifc",
-      "commit": "512fe18ca1c3884e806a8120fd05288b21ae133c",
-      "tag": "v1.1.2",
+      "commit": "bf28ca9e68f19e739fe49b056c8a4711ac1a31de",
+      "tag": "v1.2.0",
       "lapinPro": "467fffd921fd71676c43b2b92785667ad53dc572",
       "dotnet": "10.0.300",
       "node": "22"
