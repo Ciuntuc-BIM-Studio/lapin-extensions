@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ro.ciuntucbimstudio.treegen",
+  "name": "TreeGen plants",
+  "summary": "Realistic trees, shrubs and garden crops in Lapin's realistic view, grown by TreeGen Studio (MIT) in the background.",
+  "description": "Draws the realistic view's trees, shrubs and the garden's crops with TreeGen Studio (threejs-tree-gen 2.13.0, MIT, by SamG-Coder and contributors): real species with their own bark and leaf pictures, in place of Lapin's own stylised plants. Each tree is grown in the extension's own background workers while Lapin's plants are shown, then swapped in; grown trees are kept on this computer, so a project opened again draws at once. Trees per species: 4 by default in Mobile, 2 in Game (your own number is kept), instanced, Lapin's far cards for distant trees. Two levels of detail: Mobile (light, 256 px pictures, the default) and Game (512 px). Lapin's planting library (24 of its 27 species), the garden's crops with an exact TreeGen match (42) and any species whose Latin name is a TreeGen species are drawn by TreeGen; you can choose another TreeGen species for any of them. TreeGen's catalogue (more than a thousand trees, shrubs, grasses, flowers and crops) is added to the planting library: search it by name, region and kind; a species chosen is copied into the project, so plans, sections and quantities never need the extension. Plans, sections, quantities and exports keep Lapin's own plants. TreeGen Studio is by SamG-Coder and contributors (https://github.com/SamG-Coder/ProcThreeTree); this extension is not made or endorsed by its author. TreeGen's country-range data (CC BY) is not included.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ciuntuc BIM Studio",
+    "github": "Ciuntuc-BIM-Studio",
+    "url": "https://ciuntucbimstudio.ro"
+  },
+  "license": "MIT",
+  "lapin": "PLACEHOLDER",
+  "kind": "module",
+  "tags": [
+    "vegetation",
+    "trees",
+    "plants",
+    "landscape",
+    "realistic",
+    "render",
+    "garden"
+  ],
+  "languages": [
+    "en",
+    "ro",
+    "es",
+    "de",
+    "fr",
+    "da",
+    "it",
+    "pl",
+    "pt",
+    "lo",
+    "zh",
+    "el",
+    "sv",
+    "th",
+    "ru",
+    "uk",
+    "lt"
+  ],
+  "permissions": [
+    "full"
+  ],
+  "ui": {
+    "css": true
+  },
+  "sdk": "1.5",
+  "homepage": "https://github.com/Ciuntuc-BIM-Studio/lapin-treegen",
+  "screenshots": [
+    "screenshot.webp",
+    "screenshot-2.webp",
+    "screenshot-3.webp",
+    "screenshot-4.webp"
+  ],
+  "contents": {
+    "file": "ro.ciuntucbimstudio.treegen-0.1.0.lapinext",
+    "items": [
+      "Realistic trees, shrubs and garden crops by TreeGen Studio 2.13.0 in the realistic view",
+      "Site → Realistic plants → TreeGen plants: detail (Mobile or Game), trees per species, the species map, the trees kept",
+      "TreeGen's catalogue in the planting library (a planting's More species…): search by name, region and kind"
+    ]
+  },
+  "package": {
+    "url": "https://lapinbim.com/extensions/files/ro.ciuntucbimstudio.treegen/0.1.0/ro.ciuntucbimstudio.treegen-0.1.0.lapinext",
+    "sha256": "72c4d5a6278552dec00a9baf7f2d284f8c252f8336b08b704a95388fd48fff05",
+    "size": 839350,
+    "source": {
+      "repo": "https://github.com/Ciuntuc-BIM-Studio/lapin-treegen",
+      "commit": "PLACEHOLDER",
+      "lapinPro": "PLACEHOLDER",
+      "dotnet": "10.0.300",
+      "node": "22"
+    }
+  }
+}
