@@ -11,7 +11,7 @@
     "url": "https://ciuntucbimstudio.ro"
   },
   "license": "MIT",
-  "lapin": "PLACEHOLDER",
+  "lapin": ">=0.1.3239",
   "kind": "module",
   "tags": [
     "vegetation",
@@ -65,12 +65,12 @@
   },
   "package": {
     "url": "https://lapinbim.com/extensions/files/ro.ciuntucbimstudio.treegen/0.1.0/ro.ciuntucbimstudio.treegen-0.1.0.lapinext",
-    "sha256": "72c4d5a6278552dec00a9baf7f2d284f8c252f8336b08b704a95388fd48fff05",
-    "size": 839350,
+    "sha256": "23d8f9007a6f4dc0b579e7e40faeb4ee714a79017d74befdfd20300290387d60",
+    "size": 837493,
     "source": {
       "repo": "https://github.com/Ciuntuc-BIM-Studio/lapin-treegen",
-      "commit": "PLACEHOLDER",
-      "lapinPro": "PLACEHOLDER",
+      "commit": "92f9b9df4687510bf6afec9f61c39095c0feeb9b",
+      "lapinPro": "661ef11a609150831ea6db79e2cfa07be5102360",
       "dotnet": "10.0.300",
       "node": "22"
     }
