@@ -65,8 +65,8 @@
   },
   "package": {
     "url": "https://lapinbim.com/extensions/files/ro.ciuntucbimstudio.treegen/0.1.0/ro.ciuntucbimstudio.treegen-0.1.0.lapinext",
-    "sha256": "23d8f9007a6f4dc0b579e7e40faeb4ee714a79017d74befdfd20300290387d60",
-    "size": 837493,
+    "sha256": "39586733c8c2658f817ca01c8063f092f54199259a63ec33f3f12462383abc98",
+    "size": 836932,
     "source": {
       "repo": "https://github.com/Ciuntuc-BIM-Studio/lapin-treegen",
       "commit": "92f9b9df4687510bf6afec9f61c39095c0feeb9b",
