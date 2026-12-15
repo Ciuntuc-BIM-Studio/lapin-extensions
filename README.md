@@ -53,7 +53,7 @@ A module's catalogue entry also names its **source**, in `package` (which descri
 
 ### Drafts
 
-A manifest with `PLACEHOLDER` in any value is a **draft**: `validate.mjs` checks it (its package only when it is here, in `dist/modules/` or `dist/`) and says so; `build-index.mjs` and `publish.mjs` leave it out of the index, each time saying which fields are left. A local catalogue (`--local`) keeps it, to try in Lapin. `extensions/ro.ciuntucbimstudio.planning-plus/` is one.
+A manifest with `PLACEHOLDER` in any value is a **draft**: `validate.mjs` checks it (its package only when it is here, in `dist/modules/` or `dist/`) and says so; `build-index.mjs` and `publish.mjs` leave it out of the index, each time saying which fields are left. A local catalogue (`--local`) keeps it, to try in Lapin.
 
 ### Revocation
 
