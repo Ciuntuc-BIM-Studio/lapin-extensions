@@ -94,12 +94,14 @@ test('the catalogue\'s rules for a module: its pinned source; package.source and
   assert.match(catalogueProblems(hatches).join(), /package\.source is for an extension module only/);
 });
 
-test('planning-plus\'s catalogue entry: a good manifest, a draft left out of the index until its placeholders are filled in', () => {
+test('planning-plus\'s catalogue entry: a good manifest, MIT, no placeholders, no EULA, listed in the index', () => {
   const m = readManifests(root).find((x) => x.id === 'ro.ciuntucbimstudio.planning-plus');
   assert.ok(m, 'listed');
   assert.deepEqual([...validateManifest(m), ...catalogueProblems(m)], []);
-  assert.deepEqual(placeholdersOf(m), ['description', 'license', 'eula.version']);
-  assert.ok(!buildIndex(readManifests(root)).extensions.some((x) => x.id === m.id));
+  assert.deepEqual(placeholdersOf(m), []);
+  assert.equal(m.license, 'MIT');
+  assert.equal(m.eula, undefined);
+  assert.ok(buildIndex(readManifests(root)).extensions.some((x) => x.id === m.id));
   // The package's own manifest.json is this one but for package: planning-plus's manifest.json at the pinned commit.
   const { package: pkg, ...inner } = m;
   assert.equal(pkg.source.commit.length, 40);

@@ -1,16 +1,15 @@
 {
   "schema": 1,
   "id": "ro.ciuntucbimstudio.planning-plus",
-  "name": "Planning+",
-  "summary": "The location-based schedule, product × location tasks, procurement chains in the schedule generator and the cash flow, over Lapin's planning and cost.",
-  "description": "PLACEHOLDER: the store page's text, the credits (written with Yoram Mass PhD: PLACEHOLDER, his credit line waits on his answer) and the licence's summary are the publisher's to write. What it adds: Construction → Location-based schedule (a time–location chart over the model's buildings, storeys and zones, on sheets too), Tasks from product × location… (the project's PBS, Lapin's indicative starter, the pickers in a task's rule), Procurement in Generate schedule… (a chain of tasks a package bought, before its step's first task), and Cash flow (certificates, retention, advance, payment terms, the peak funding need, XLSX and CSV). Desktop app only.",
+  "name": "MC-LBS",
+  "summary": "MC-LBS, the Mass Consultants Location Based Schedule: a time–location chart over the model, with product × location tasks, procurement chains and cash flow, over Lapin's planning and cost.",
+  "description": "MC-LBS adds to Lapin's planning: Construction → Location-based schedule (a time–location chart over the model's buildings, storeys and zones, on sheets too), Tasks from product × location… (the project's PBS, Lapin's indicative starter, the pickers in a task's rule), Procurement in Generate schedule… (a chain of tasks for a package bought, before its step's first task), and Cash flow (certificates, retention, advance, payment terms, the peak funding need, XLSX and CSV). Desktop app only. Built over Lapin's open planning and cost modules. By Yoram Mass, Mass Consultants (MC-LBS stands for Mass Consultants Location Based Schedule). Schedules and cash-flow figures are indicative. MIT licence.",
   "version": "0.1.0",
   "author": {
-    "name": "Ciuntuc BIM Studio",
-    "github": "Ciuntuc-BIM-Studio",
-    "url": "https://ciuntucbimstudio.ro"
+    "name": "Yoram Mass, Mass Consultants",
+    "github": "Ciuntuc-BIM-Studio"
   },
-  "license": "LicenseRef-PLACEHOLDER",
+  "license": "MIT",
   "lapin": ">=0.1.2279",
   "kind": "module",
   "tags": [
@@ -40,10 +39,6 @@
     "css": true
   },
   "sdk": "1.x",
-  "eula": {
-    "file": "EULA.txt",
-    "version": "PLACEHOLDER-1"
-  },
   "contents": {
     "file": "ro.ciuntucbimstudio.planning-plus-0.1.0.lapinext",
     "items": [
@@ -55,12 +50,12 @@
   },
   "package": {
     "url": "https://lapinbim.com/extensions/files/ro.ciuntucbimstudio.planning-plus/0.1.0/ro.ciuntucbimstudio.planning-plus-0.1.0.lapinext",
-    "sha256": "93fc0d4ece334cf17ed1cb760fc444aa300f0658248dbec7c67195700e4b4049",
-    "size": 147857,
+    "sha256": "640e04848b44f28da7d87637f65a18c4f91daaacb6f95aa66cde4d2415909d7e",
+    "size": 182564,
     "source": {
       "repo": "https://github.com/Ciuntuc-BIM-Studio/lapin-planning-plus",
-      "commit": "edd0e91d056a9be91498e6da5afffd145e60868e",
-      "lapinPro": "3e6db3ea5dace73ded025076df502352dbbe3940",
+      "commit": "84352816ccf06fb40fcc0aaaf73503d7e0dd9a1b",
+      "lapinPro": "661ef11a609150831ea6db79e2cfa07be5102360",
       "dotnet": "10.0.300",
       "node": "22"
     }
