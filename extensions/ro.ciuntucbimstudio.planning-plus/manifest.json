@@ -50,8 +50,8 @@
   },
   "package": {
     "url": "https://lapinbim.com/extensions/files/ro.ciuntucbimstudio.planning-plus/0.1.0/ro.ciuntucbimstudio.planning-plus-0.1.0.lapinext",
-    "sha256": "640e04848b44f28da7d87637f65a18c4f91daaacb6f95aa66cde4d2415909d7e",
-    "size": 182564,
+    "sha256": "09b7d999cc2a3b3bd50a3bd93603736279e5c20759b21d8ddc2470c37f27ddd4",
+    "size": 182555,
     "source": {
       "repo": "https://github.com/Ciuntuc-BIM-Studio/lapin-planning-plus",
       "commit": "84352816ccf06fb40fcc0aaaf73503d7e0dd9a1b",
