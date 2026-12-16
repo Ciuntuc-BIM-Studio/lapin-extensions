@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "jwa.solid-operations",
+  "name": "Solid Operations",
+  "summary": "Cut elements with other elements: subtract, union, intersect, and cut everything above or below an element, from a small palette in My tools.",
+  "description": "Solid Operations brings advanced boolean operations to Lapin. Pick what to cut and what to cut it with, choose how, press Cut: one undo step.\n\nSubtract all above: cuts an element down to the underside of another, script-built elements too. Walls up to a roof (hips, valleys and roofs at an angle to the walls included), or a slot under each beam that crosses a wall, with the wall left whole either side.\nSubtract all below: cuts an element up to the top of another, such as a wall standing on a sloping floor, its foot following the slope.\nSubtract, Intersect and Union: use Lapin's own booleans on elements Lapin made, such as a chimney stack cutting its way up through a roof.\nUpdate works the cuts out again after you move or re-pitch the cutting element; Make whole removes them.\n\nIt's also a small Python library, so your own scripts can shape cutters (Concept Roof uses it to crop walls to its roofs).\n\nBefore first use, install the library into the Python Lapin uses:\npip install --user git+https://github.com/JakeWhiteArchitecture/solid-operations\n\nTested on a development build of Lapin on Linux. Cuts are fastest with a Lapin that has studio.cutWithBody; without it, walls are cut in strips, with the same result.",
+  "screenshots": [
+    "screenshot.png",
+    "screenshot-2.png",
+    "screenshot-3.jpg",
+    "screenshot-4.png",
+    "screenshot-5.png"
+  ],
+  "version": "0.6.0",
+  "author": {
+    "name": "Jake White",
+    "github": "JakeWhiteArchitecture",
+    "url": "https://jakewhitearchitecture.com/",
+    "forum": "JakeWhite"
+  },
+  "license": "CC-BY-4.0",
+  "lapin": ">=0.1.900",
+  "kind": "script",
+  "permissions": [
+    "model.read",
+    "model.write"
+  ],
+  "contents": {
+    "file": "solid_operations.py"
+  },
+  "package": {
+    "url": "https://store.lapinbim.com/packages/jwa.solid-operations/0.6.0/solid_operations.py",
+    "sha256": "6cba90050af7ee0eaf2856ce37110b2329f44a176c6c9446cdcfce4d8bc1e9aa",
+    "size": 74550
+  }
+}
