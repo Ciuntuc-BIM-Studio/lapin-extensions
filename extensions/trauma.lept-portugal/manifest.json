@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "trauma.lept-portugal",
+  "name": "LEPT Portugal — Lapin European Professional Template",
+  "summary": "A professional project template for architectural practice in Portugal (PT-PT): 186 generic types, 74 generic materials, drawing conventions, schedules, sheets and title blocks.",
+  "description": "LEPT (Lapin European Professional Template), Portuguese edition, by Trauma. Installed, it is in File → New from template…. A new project from it has wall, floor, roof, door, window, stair, ramp, ceiling, finish, skirting and furniture types; 74 materials with their plan and section graphics; Portuguese layers, line types, hatches and pen widths; views and graphic sets for the general plan, construction, finishes and reflected ceilings, and the RJUE conventional colours; 11 schedules (doors, windows, rooms, quantities by class and type, build-ups, sheets, furniture, finishes, materials, layer quantities); 8 sheets and 4 title blocks; the project parameters an RJUE submission asks for and the LEPT_PT / EstadoRJUE parameter (Construir, Demolir, Manter, Legalizar). It names no manufacturer and states no performance (thermal, acoustic, fire) values: the professional sets and validates the performance of the whole system in each project, and a missing value is not zero. Graphics are indicative. Check everything against the documents in force and your own office standards before relying on it.",
+  "version": "1.0.0-rc.7.2.1",
+  "author": {
+    "name": "Trauma",
+    "forum": "Trauma"
+  },
+  "license": "MIT",
+  "lapin": ">=0.1.4054",
+  "kind": "template",
+  "tags": [
+    "portugal",
+    "pt-pt",
+    "template",
+    "rjue",
+    "office-standard",
+    "lept"
+  ],
+  "languages": [
+    "pt"
+  ],
+  "permissions": [],
+  "contents": {
+    "file": "LEPT-Portugal-v1.0-RC7.2.1.lapin",
+    "items": [
+      "186 tipos genéricos: 43 paredes, 26 lajes, 5 coberturas, 21 portas, 22 janelas, 5 escadas, 2 rampas, 5 tectos, 6 acabamentos, 4 rodapés, 47 mobiliário e aparelhos sanitários",
+      "74 materiais genéricos com representação em planta e corte, 12 texturas (geradas por programa)",
+      "Layers ARQ / EST / DOC, tipos de linha, tramas LEPT e tabela de penas ISO 128",
+      "11 vistas e 6 conjuntos gráficos (planta geral, execução, acabamentos, tectos reflectidos, cores convencionais RJUE)",
+      "11 mapas (MAP-01 a MAP-11), 8 folhas, 4 carimbos",
+      "Parâmetros de projecto RJUE e LEPT | Controlo de medições; parâmetro LEPT_PT / EstadoRJUE"
+    ]
+  },
+  "package": {
+    "url": "https://github.com/PLACEHOLDER/lept-portugal/releases/download/v1.0.0-rc.7.2.1/LEPT-Portugal-v1.0-RC7.2.1.lapin",
+    "sha256": "f0e2ac45da777bbc17296a7364aae43927e15f7ed009a283556aaa813a2f4eae",
+    "size": 1581023
+  },
+  "homepage": "https://github.com/PLACEHOLDER/lept-portugal",
+  "forum": "https://forum.lapinbim.com/t/612"
+}
